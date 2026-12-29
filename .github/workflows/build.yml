@@ -1,0 +1,26 @@
+name: build
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '25'
+      - name: unzip and build
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then echo "Zip ещё не загружен"; exit 0; fi
+          unzip -q "${zips[0]}" -d src_zip
+          cd src_zip/Lumen
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Lumen-jar
+          path: src_zip/Lumen/build/libs/*.jar
+          if-no-files-found: ignore
